@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Income tax calculator",
+    "description": "Calculates China individual income tax with monthly and progressive withholding methods, opened from the left sidebar."
+  }
+}

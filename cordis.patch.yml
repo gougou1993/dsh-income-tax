@@ -1,0 +1,5 @@
+# Income tax calculator bundle: the Host half is a no-op; the Client half
+# renders the left sidebar entry and its panel.
+- insert:
+    - id: dsh-income-tax
+      name: '@oakzhong/dsh-income-tax'
