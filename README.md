@@ -1,88 +1,72 @@
-# DSH Income Tax Calculator
+# 个税计算器（dsh-income-tax）
 
-A personal income tax calculator for China, opened from the left sidebar of DSH. It supports monthly withholding, cumulative withholding and annual settlement, and keeps the entered values on the local machine.
+在 DSH 侧边栏打开的中国个人所得税计算器。支持按月预扣、累计预扣和年度汇算三种方式，输入自动保存在本机，不用每次重填。
 
-[中文文档](./README.zh.md)
+## 安装
 
-## Plugin Info
+### 方式一：通过 dsh-market 搜索安装（推荐）
 
-| Item | Value |
-| --- | --- |
-| Package name | `@oakzhong/dsh-income-tax` |
-| Version | `1.0.2` |
-| Entry | `index.js` (Host half, no-op); rendering lives in `client.js` |
-| Type | DSH plugin bundle (Cordis patch), ES module (`"type": "module"`), private |
-| Platform | `web`, loaded immediately (`dsh.client.immediately: true`) |
-| Bundle patch | `cordis.patch.yml` (inserts bundle `dsh-income-tax`) |
-| Locale injection | `@deepseek-ai/dsh-client-locale` |
+如果你已经安装并配置好 **dsh-market** 插件，这是最简单的方式：
 
-## Tech Stack
+1. 打开 DSH 的**插件**页面，进入 **dsh-market**（「发现」标签页）。
+2. 在搜索框输入插件名称 **个税计算器**（或 `dsh-income-tax`）。
+3. 找到对应卡片，点**安装**，在确认框里核对来源后确认即可。
+4. 安装后从左侧栏打开「个税计算器」就能用了。
 
-| Technology | Role |
-| --- | --- |
-| React | UI rendering via `React.createElement` (no JSX build step) |
-| DSH Module Loader | Client registration through `window.__ModuleLoader__.load` |
-| Cordis slots & locale | `sidebar.panellist` icon, `main` panel and bilingual dictionaries |
-| Native ES Modules | `"type": "module"` for both halves |
-| `localStorage` | Persisting input values under `dsh-income-tax.inputs.v1` |
-| CSS + DSH design tokens | Styling with `--dsw-alias-*` variables and responsive layout |
-| Inline SVG | Left-sidebar icon |
+> 如果「发现」里还没有插件索引，先添加索引源：打开**插件**页面 → **实验性插件** → 开启**自定义插件索引** → 「已安装」旁的**发现**标签 → **添加索引源**，填入：
+> ```
+> https://gougou1993.github.io/gougou1993-dsh-plugin-index-repo/index.json
+> ```
+> 索引源属于当前 profile；请从可信来源获取，安装前确认框会显示版本来源（npm 包与注册表）。
 
-## Features
+### 方式二：命令行安装（CLI / 源码环境）
 
-### Three calculation modes
+如果你用命令行运行 DSH，可以把它作为组合包安装到某个 profile（内部由 pnpm 完成安装）：
 
-- **Monthly** — uses the monthly rate table (the comprehensive-income table converted to a monthly basis) with a basic deduction of 5,000 yuan.
-- **Cumulative withholding** — uses the annual rate table, with a basic deduction of 5,000 yuan × months elapsed. The result shows this month's withholding as the difference from the previous month's cumulative tax, plus the cumulative tax.
-- **Annual settlement** — uses the annual rate table with a 60,000 yuan annual basic deduction.
-
-Monthly and annual rate tables each contain seven progressive brackets, with the applicable rate and quick deduction selected automatically.
-
-### Special additional deductions
-
-An expandable breakdown is summed automatically into a monthly deduction:
-
-- Children education — number of children × 2,000 yuan/month
-- Infant care under 3 — number of children × 2,000 yuan/month
-- Housing — none, housing loan interest (1,000 yuan/month), or rent (1,500 / 1,100 / 800 yuan/month by city type)
-- Supporting elderly — none, shared by non-only children (1,500 yuan/month), or only child (3,000 yuan/month)
-- Continuing education — degree education 400 yuan/month
-- Other special deduction — a custom amount in yuan/month
-
-### Inputs
-
-Gross income (monthly or annual), social insurance & housing fund, other deductions, and — in cumulative mode — the number of months elapsed.
-
-### Results
-
-Taxable income, basic deduction, applicable rate, quick deduction, tax payable (this month's withholding in cumulative mode), cumulative tax (cumulative mode only), after-tax income and effective tax rate.
-
-### Rate table view
-
-Toggles a table of the active rate table showing level, taxable-income range, rate and quick deduction.
-
-### Local persistence and bilingual UI
-
-Inputs are saved to `localStorage` and restored on the next open; a Reset button clears them. The interface ships inline Chinese and English dictionaries and registers them through the locale service, with matching locale metadata in `locale/`. An estimate disclaimer notes that the actual tax is subject to final settlement by the tax authority.
-
-## Directory Structure
-
-```
-dsh-income-tax/
-├── index.js            # Host half (no-op apply)
-├── client.js           # Client half: sidebar entry, panel UI, calculation logic
-├── cordis.patch.yml    # Cordis bundle patch inserting dsh-income-tax
-├── locale/
-│   ├── zh.json         # Chinese meta title and description
-│   └── en.json         # English meta title and description
-├── icon.svg            # Plugin icon asset
-├── package.json        # Package manifest and DSH bundle/client config
-├── README.md           # This document (English)
-└── README.zh.md        # Chinese documentation
+```sh
+dsh plugin --profile desktop add @oakzhong/dsh-income-tax
 ```
 
-## Installation & Usage
+- 把 `desktop` 换成你的 profile 名。
+- 安装后用 `dsh --profile desktop` 启动即可；`dsh plugin --profile desktop remove @oakzhong/dsh-income-tax` 可卸载。
 
-Install and enable this plugin bundle in DSH. The Host half is intentionally empty; the `cordis.patch.yml` patch registers the bundle as `dsh-income-tax`, and the web client loads immediately.
+> 需要 Node.js 24.22.3+ 与 DSH 0.2.x。该包会声明 `dsh.bundle`，安装时自动加入 profile 的组合列表。
 
-Once loaded, open the calculator from its icon in the left sidebar. Choose a calculation mode, fill in income, social insurance & fund and other deductions, expand the special additional deductions section if needed, and read the results on the right. Use the rate-table toggle to inspect the applied brackets. Values persist locally between sessions; use Reset to restore defaults.
+## 它能帮你做什么
+
+- **三种算法**：按月预扣、累计预扣、年度汇算，覆盖工资薪金常见的计算场景。
+- **专项附加扣除**：子女教育、婴幼儿照护、住房贷款/租金、赡养老人、继续教育、其他——填明细自动汇总。
+- **结果清晰**：应纳税所得额、税率、速算扣除数、应纳税额、税后收入、实际税负率一目了然。
+- **税率表查看**：一键查看当前适用的七级累进税率表。
+- **自动保存**：输入值存在本机，下次打开自动恢复；一键重置。
+- **中英双语**：随 DSH 语言设置切换。
+
+## 快速开始
+
+1. 在 DSH 左侧栏打开「个税计算器」。
+2. 选择计算方式（按月 / 累计预扣 / 年度汇算）。
+3. 填写收入（税前）、三险一金、其他扣除；按需展开专项附加扣除填明细。
+4. 右侧实时显示计算结果，点「税率表」可看适用的级距。
+
+> 底部有估算声明：实际税额以税务机关汇算为准。
+
+## 三种计算方式
+
+- **按月计算**：用月度税率表，基本减除费用 5000 元/月。
+- **累计预扣法**：用年度税率表，累计减除费用 = 5000 元 × 累计月份；结果含本月应预扣预缴和累计应纳税额。
+- **年度汇算**：用年度税率表，全年减除费用 60000 元。
+
+月度与年度税率表均为七级累进，自动选取适用税率和速算扣除数。
+
+## 专项附加扣除
+
+- 子女教育：孩子数 × 2000 元/月
+- 3 岁以下婴幼儿照护：孩子数 × 2000 元/月
+- 住房：贷款利息 1000 元/月，或按城市类型的租金 1500 / 1100 / 800 元/月
+- 赡养老人：非独生分摊 1500 元/月，或独生 3000 元/月
+- 继续教育：学历继续教育 400 元/月
+- 其他：自定义的元/月金额
+
+## 计算结果
+
+应纳税所得额、基本减除费用、适用税率、速算扣除数、应纳税额（累计模式下为本月应预扣预缴）、累计应纳税额（仅累计模式）、税后收入、实际税负率。
